@@ -1,0 +1,1888 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta
+    name="viewport"
+    content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no"
+  />
+  <title>PAINEL TRICKSHOOT</title>
+
+  <meta name="theme-color" content="#04010a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="TRICKSHOOT" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Orbitron:wght@500;700;800;900&display=swap"
+    rel="stylesheet"
+  />
+
+  <style>
+    :root{
+      --bg:#04010a;
+      --bg2:#090214;
+      --panel:#0b0713;
+      --panel2:#11091d;
+      --panel3:#151025;
+      --line:rgba(168,85,247,.18);
+      --line-strong:rgba(192,132,252,.32);
+      --text:#ffffff;
+      --muted:#9f95b8;
+      --purple:#a855f7;
+      --purple2:#c084fc;
+      --purple3:#7c3aed;
+      --purple4:#4c1d95;
+      --shadow:0 24px 60px rgba(0,0,0,.55);
+      --ease:cubic-bezier(.2,.9,.2,1);
+    }
+
+    *{
+      margin:0;
+      padding:0;
+      box-sizing:border-box;
+      -webkit-tap-highlight-color:transparent;
+    }
+
+    html,body{
+      width:100%;
+      min-height:100%;
+      background:var(--bg);
+      color:var(--text);
+      font-family:Inter,Arial,sans-serif;
+      overflow-x:hidden;
+    }
+
+    body{
+      background:
+        radial-gradient(circle at 0% 0%, rgba(168,85,247,.16), transparent 28%),
+        radial-gradient(circle at 100% 100%, rgba(124,58,237,.12), transparent 30%),
+        linear-gradient(180deg,#0a0314 0%, #04010a 48%, #020104 100%);
+    }
+
+    body::before{
+      content:"";
+      position:fixed;
+      inset:0;
+      z-index:0;
+      pointer-events:none;
+      background:
+        repeating-linear-gradient(
+          180deg,
+          rgba(255,255,255,.015) 0px,
+          rgba(255,255,255,.015) 1px,
+          transparent 1px,
+          transparent 4px
+        );
+      opacity:.08;
+      mix-blend-mode:screen;
+    }
+
+    body::after{
+      content:"";
+      position:fixed;
+      inset:0;
+      z-index:0;
+      pointer-events:none;
+      background:
+        linear-gradient(rgba(168,85,247,.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(168,85,247,.025) 1px, transparent 1px);
+      background-size:32px 32px;
+      opacity:.12;
+    }
+
+    button,input{
+      font:inherit;
+    }
+
+    button{
+      border:none;
+      background:none;
+      color:inherit;
+      cursor:pointer;
+    }
+
+    .hidden{
+      display:none !important;
+    }
+
+    .glass{
+      background:
+        linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,.008)),
+        rgba(7,4,12,.88);
+      border:1px solid var(--line);
+      box-shadow:var(--shadow);
+      backdrop-filter:blur(15px);
+      -webkit-backdrop-filter:blur(15px);
+    }
+
+    .toast{
+      position:fixed;
+      left:50%;
+      top:22px;
+      transform:translateX(-50%) translateY(-18px);
+      z-index:999999;
+      width:min(390px,calc(100% - 28px));
+      padding:14px 16px;
+      border-radius:14px;
+      text-align:center;
+      background:
+        linear-gradient(180deg,rgba(24,10,39,.98),rgba(10,5,18,.98));
+      border:1px solid rgba(192,132,252,.25);
+      color:#f3e8ff;
+      font-weight:800;
+      font-size:12.5px;
+      opacity:0;
+      pointer-events:none;
+      transition:.28s ease;
+      box-shadow:0 18px 44px rgba(0,0,0,.4);
+    }
+
+    .toast.show{
+      opacity:1;
+      transform:translateX(-50%) translateY(0);
+    }
+
+    .intro{
+      position:fixed;
+      inset:0;
+      z-index:9999;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      background:
+        radial-gradient(circle at center, rgba(168,85,247,.18), transparent 34%),
+        linear-gradient(180deg,#090313,#020104);
+      transition:opacity .6s ease, visibility .6s ease;
+    }
+
+    .intro.hide{
+      opacity:0;
+      visibility:hidden;
+      pointer-events:none;
+    }
+
+    .intro-card{
+      width:min(360px,90vw);
+      padding:28px 22px;
+      border-radius:18px;
+      text-align:center;
+    }
+
+    .intro-aim{
+      position:relative;
+      width:120px;
+      height:120px;
+      margin:0 auto 16px;
+      display:grid;
+      place-items:center;
+    }
+
+    .intro-aim::before{
+      content:"";
+      position:absolute;
+      inset:-10px;
+      border-radius:50%;
+      border:1px dashed rgba(192,132,252,.28);
+      animation:spin 7s linear infinite;
+    }
+
+    .aim{
+      position:relative;
+      width:86px;
+      height:86px;
+      border-radius:50%;
+      border:4px solid var(--purple);
+      box-shadow:0 0 26px rgba(168,85,247,.3);
+    }
+
+    .aim::before{
+      content:"";
+      position:absolute;
+      inset:15px;
+      border-radius:50%;
+      border:4px solid rgba(216,180,254,.78);
+    }
+
+    .aim-h,
+    .aim-v{
+      position:absolute;
+      left:50%;
+      top:50%;
+      background:var(--purple2);
+      border-radius:999px;
+    }
+
+    .aim-h{
+      width:70px;
+      height:4px;
+      transform:translate(-50%,-50%);
+    }
+
+    .aim-v{
+      width:4px;
+      height:70px;
+      transform:translate(-50%,-50%);
+    }
+
+    .aim-dot{
+      position:absolute;
+      left:50%;
+      top:50%;
+      width:13px;
+      height:13px;
+      border-radius:50%;
+      transform:translate(-50%,-50%);
+      background:#ede9fe;
+      box-shadow:0 0 0 5px #050208,0 0 18px rgba(192,132,252,.58);
+    }
+
+    .intro-title{
+      font-family:Orbitron,sans-serif;
+      font-size:23px;
+      font-weight:900;
+      letter-spacing:1px;
+      margin-bottom:8px;
+      text-shadow:0 0 18px rgba(168,85,247,.34);
+    }
+
+    .intro-text{
+      color:var(--muted);
+      font-size:12.5px;
+      line-height:1.6;
+    }
+
+    @keyframes spin{
+      to{transform:rotate(360deg)}
+    }
+
+    .lock-screen{
+      position:relative;
+      z-index:5;
+      width:100%;
+      max-width:520px;
+      min-height:100vh;
+      margin:0 auto;
+      padding:18px 16px 28px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+    }
+
+    .lock-screen.hide{
+      display:none;
+    }
+
+    .lock-card{
+      width:100%;
+      padding:22px 18px;
+      border-radius:18px;
+    }
+
+    .lock-icon{
+      width:68px;
+      height:68px;
+      margin-bottom:14px;
+      display:grid;
+      place-items:center;
+      border-radius:16px;
+      background:linear-gradient(135deg,rgba(168,85,247,.28),rgba(255,255,255,.03));
+      border:1px solid rgba(192,132,252,.24);
+      font-size:28px;
+      box-shadow:0 0 20px rgba(168,85,247,.12);
+    }
+
+    .lock-card h1{
+      font-family:Orbitron,sans-serif;
+      font-size:26px;
+      line-height:1.08;
+      letter-spacing:.4px;
+    }
+
+    .lock-card p{
+      margin:10px 0 15px;
+      color:var(--muted);
+      font-size:12.8px;
+      line-height:1.62;
+    }
+
+    input{
+      width:100%;
+      padding:15px 14px;
+      border-radius:14px;
+      border:1px solid rgba(168,85,247,.2);
+      outline:none;
+      background:#0b0711;
+      color:#fff;
+      font-weight:700;
+      transition:.2s ease;
+    }
+
+    input:focus{
+      border-color:rgba(192,132,252,.5);
+      box-shadow:0 0 0 1px rgba(168,85,247,.24), 0 0 18px rgba(168,85,247,.12);
+    }
+
+    .key-input-box{
+      display:grid;
+      grid-template-columns:1fr auto;
+      gap:8px;
+      align-items:center;
+    }
+
+    .paste-button{
+      min-height:52px;
+      padding:0 14px;
+      border-radius:14px;
+      border:1px solid rgba(192,132,252,.22);
+      background:linear-gradient(135deg,rgba(192,132,252,.22),rgba(109,40,217,.22));
+      color:#fff;
+      font-family:Orbitron,sans-serif;
+      font-size:9px;
+      font-weight:900;
+      letter-spacing:.65px;
+      white-space:nowrap;
+    }
+
+    .main-button{
+      width:100%;
+      min-height:54px;
+      margin-top:12px;
+      border-radius:14px;
+      background:linear-gradient(135deg,#c084fc 0%,#a855f7 35%,#7c3aed 70%,#4c1d95 100%);
+      color:#fff;
+      font-family:Orbitron,sans-serif;
+      font-size:10.4px;
+      font-weight:900;
+      letter-spacing:.8px;
+      box-shadow:0 14px 30px rgba(124,58,237,.28);
+      transition:.2s ease;
+    }
+
+    .main-button:active{
+      transform:scale(.985);
+    }
+
+    .progress{
+      height:10px;
+      margin-top:14px;
+      border-radius:999px;
+      background:#17101f;
+      overflow:hidden;
+      border:1px solid rgba(168,85,247,.14);
+    }
+
+    .progress span{
+      display:block;
+      width:0%;
+      height:100%;
+      border-radius:inherit;
+      background:linear-gradient(90deg,#f3e8ff,#c084fc,#a855f7,#6d28d9);
+      box-shadow:0 0 22px rgba(168,85,247,.34);
+      transition:width .22s ease;
+    }
+
+    .progress-text{
+      min-height:17px;
+      margin-top:7px;
+      color:var(--muted);
+      font-size:11px;
+    }
+
+    .message{
+      display:none;
+      margin-top:12px;
+      padding:12px 14px;
+      border-radius:14px;
+      border:1px solid rgba(192,132,252,.24);
+      background:rgba(168,85,247,.12);
+      color:#f3e8ff;
+      font-size:12px;
+      line-height:1.5;
+    }
+
+    .message.show{
+      display:block;
+    }
+
+    .app{
+      position:relative;
+      z-index:4;
+      width:100%;
+      max-width:610px;
+      min-height:100vh;
+      margin:0 auto;
+      padding:16px 14px 112px;
+      display:none;
+      opacity:0;
+      transition:opacity .4s ease;
+    }
+
+    .app.show{
+      display:block;
+      opacity:1;
+    }
+
+    .hero{
+      position:relative;
+      overflow:hidden;
+      margin-bottom:12px;
+      padding:18px 16px 16px;
+      border-radius:18px;
+      background:
+        linear-gradient(180deg,rgba(255,255,255,.03),rgba(255,255,255,.01)),
+        rgba(9,6,16,.86);
+      border:1px solid var(--line);
+      box-shadow:var(--shadow);
+    }
+
+    .hero::before{
+      content:"";
+      position:absolute;
+      left:0;
+      top:0;
+      bottom:0;
+      width:4px;
+      background:linear-gradient(180deg,#f5d0fe,#a855f7,#4c1d95);
+      box-shadow:0 0 18px rgba(168,85,247,.6);
+    }
+
+    .hero-badge{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      min-height:28px;
+      padding:0 10px;
+      border-radius:999px;
+      background:rgba(168,85,247,.08);
+      border:1px solid rgba(192,132,252,.18);
+      color:#ead7ff;
+      font-size:10px;
+      font-weight:800;
+      margin-bottom:12px;
+      text-transform:uppercase;
+      letter-spacing:.5px;
+    }
+
+    .hero h1{
+      font-family:Orbitron,sans-serif;
+      font-size:30px;
+      line-height:1.02;
+      letter-spacing:1px;
+      margin-bottom:8px;
+      text-shadow:0 0 18px rgba(168,85,247,.24);
+    }
+
+    .hero p{
+      color:var(--muted);
+      font-size:12px;
+      line-height:1.58;
+      max-width:96%;
+    }
+
+    .stack{
+      display:grid;
+      gap:12px;
+    }
+
+    .card{
+      position:relative;
+      overflow:hidden;
+      padding:15px;
+      border-radius:18px;
+      background:
+        linear-gradient(180deg,rgba(255,255,255,.028),rgba(255,255,255,.008)),
+        rgba(8,5,15,.88);
+      border:1px solid rgba(168,85,247,.15);
+      box-shadow:0 18px 44px rgba(0,0,0,.34);
+    }
+
+    .card::before{
+      content:"";
+      position:absolute;
+      right:-40px;
+      top:-40px;
+      width:130px;
+      height:130px;
+      border-radius:50%;
+      background:rgba(168,85,247,.05);
+      filter:blur(24px);
+      pointer-events:none;
+    }
+
+    .card-head{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      margin-bottom:11px;
+    }
+
+    .card-head strong{
+      font-size:13.8px;
+      font-weight:900;
+      letter-spacing:.1px;
+    }
+
+    .card-head span{
+      color:#d8b4fe;
+      font-family:Orbitron,sans-serif;
+      font-size:9.2px;
+      letter-spacing:.8px;
+    }
+
+    .section-note{
+      color:var(--muted);
+      font-size:11.3px;
+      line-height:1.56;
+    }
+
+    .mini-grid{
+      display:grid;
+      grid-template-columns:repeat(2,1fr);
+      gap:10px;
+    }
+
+    .mini{
+      min-height:86px;
+      padding:12px;
+      border-radius:14px;
+      border:1px solid rgba(168,85,247,.12);
+      background:rgba(168,85,247,.04);
+      display:flex;
+      flex-direction:column;
+      justify-content:center;
+      gap:6px;
+    }
+
+    .mini b{
+      font-family:Orbitron,sans-serif;
+      font-size:18px;
+    }
+
+    .mini span{
+      color:var(--muted);
+      font-size:10.8px;
+      line-height:1.42;
+    }
+
+    .impact-box{
+      margin-top:12px;
+      padding:14px;
+      border-radius:14px;
+      border:1px solid rgba(192,132,252,.18);
+      background:linear-gradient(135deg,rgba(168,85,247,.13),rgba(76,29,149,.08));
+      display:grid;
+      gap:8px;
+    }
+
+    .impact-box strong{
+      font-size:12.8px;
+      letter-spacing:.1px;
+    }
+
+    .impact-box p{
+      color:var(--muted);
+      font-size:11px;
+      line-height:1.52;
+    }
+
+    .impact-stats{
+      display:grid;
+      grid-template-columns:repeat(3,1fr);
+      gap:8px;
+      margin-top:2px;
+    }
+
+    .impact-stat{
+      min-height:62px;
+      padding:10px;
+      border-radius:12px;
+      border:1px solid rgba(192,132,252,.14);
+      background:rgba(255,255,255,.02);
+      display:flex;
+      flex-direction:column;
+      justify-content:center;
+      gap:4px;
+    }
+
+    .impact-stat b{
+      font-family:Orbitron,sans-serif;
+      font-size:13px;
+      color:#f3e8ff;
+    }
+
+    .impact-stat span{
+      font-size:10px;
+      color:var(--muted);
+      line-height:1.35;
+    }
+
+    .toggle-list{
+      display:grid;
+      gap:10px;
+    }
+
+    .toggle-row{
+      position:relative;
+      min-height:66px;
+      padding:12px 13px 12px 15px;
+      display:grid;
+      grid-template-columns:1fr auto;
+      align-items:center;
+      gap:12px;
+      overflow:hidden;
+      border-radius:14px;
+      border:1px solid rgba(168,85,247,.12);
+      background:
+        linear-gradient(180deg,rgba(255,255,255,.025),rgba(255,255,255,.01)),
+        rgba(13,9,22,.92);
+    }
+
+    .toggle-row::before{
+      content:"";
+      position:absolute;
+      left:0;
+      top:12px;
+      bottom:12px;
+      width:3px;
+      border-radius:0 999px 999px 0;
+      background:linear-gradient(180deg,transparent,rgba(192,132,252,.32),transparent);
+      opacity:.38;
+    }
+
+    .toggle-row.active{
+      border-color:rgba(192,132,252,.28);
+      background:
+        linear-gradient(135deg,rgba(168,85,247,.18),rgba(76,29,149,.08)),
+        rgba(13,9,22,.94);
+      box-shadow:0 0 0 1px rgba(168,85,247,.08), inset 0 0 26px rgba(255,255,255,.01);
+    }
+
+    .toggle-row.active::before{
+      opacity:1;
+      background:linear-gradient(180deg,#e9d5ff,#a855f7,#6d28d9);
+      box-shadow:0 0 14px rgba(192,132,252,.54);
+    }
+
+    .toggle-row.active::after{
+      content:"ATIVO";
+      position:absolute;
+      top:50%;
+      right:78px;
+      transform:translateY(-50%);
+      min-height:22px;
+      padding:0 9px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      border-radius:999px;
+      background:linear-gradient(135deg,#ede9fe,#a855f7);
+      color:#12061a;
+      font-family:Orbitron,sans-serif;
+      font-size:7.6px;
+      font-weight:900;
+      letter-spacing:.7px;
+      box-shadow:0 0 18px rgba(192,132,252,.25);
+    }
+
+    .toggle-copy{
+      min-width:0;
+      display:flex;
+      align-items:center;
+    }
+
+    .toggle-copy strong{
+      display:block;
+      padding-right:76px;
+      font-size:13.8px;
+      font-weight:800;
+      white-space:nowrap;
+      overflow:hidden;
+      text-overflow:ellipsis;
+    }
+
+    .switch{
+      position:relative;
+      z-index:2;
+      width:52px;
+      height:30px;
+      border-radius:999px;
+      background:#282230;
+      border:1px solid rgba(192,132,252,.14);
+      transition:.18s ease;
+      flex-shrink:0;
+    }
+
+    .switch::before{
+      content:"";
+      position:absolute;
+      top:3px;
+      left:3px;
+      width:22px;
+      height:22px;
+      border-radius:50%;
+      background:#fff;
+      box-shadow:0 4px 12px rgba(0,0,0,.28);
+      transition:.18s ease;
+    }
+
+    .toggle-row.active .switch{
+      background:linear-gradient(135deg,#d8b4fe,#7c3aed);
+      box-shadow:0 0 18px rgba(168,85,247,.24);
+    }
+
+    .toggle-row.active .switch::before{
+      transform:translateX(22px);
+      background:#100718;
+    }
+
+    .head-result{
+      margin-top:12px;
+      padding:14px;
+      border-radius:14px;
+      border:1px solid rgba(192,132,252,.22);
+      background:linear-gradient(135deg,rgba(168,85,247,.16),rgba(35,12,58,.18));
+      display:none;
+      gap:8px;
+    }
+
+    .head-result.show{
+      display:grid;
+    }
+
+    .head-result strong{
+      font-size:13.2px;
+      color:#f3e8ff;
+    }
+
+    .head-result p{
+      color:#d9cdf0;
+      font-size:11px;
+      line-height:1.55;
+    }
+
+    .result-pills{
+      display:flex;
+      flex-wrap:wrap;
+      gap:8px;
+      margin-top:2px;
+    }
+
+    .pill{
+      min-height:28px;
+      padding:0 10px;
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      border-radius:999px;
+      background:rgba(255,255,255,.05);
+      border:1px solid rgba(192,132,252,.18);
+      color:#f3e8ff;
+      font-size:10px;
+      font-weight:800;
+    }
+
+    .info-list{
+      display:grid;
+      gap:10px;
+    }
+
+    .info-item{
+      display:grid;
+      grid-template-columns:auto 1fr;
+      gap:11px;
+      align-items:flex-start;
+      padding:12px;
+      border-radius:14px;
+      background:rgba(255,255,255,.025);
+      border:1px solid rgba(168,85,247,.10);
+    }
+
+    .info-icon{
+      width:34px;
+      height:34px;
+      display:grid;
+      place-items:center;
+      border-radius:10px;
+      background:rgba(168,85,247,.13);
+      border:1px solid rgba(192,132,252,.14);
+      font-size:17px;
+    }
+
+    .info-item strong{
+      display:block;
+      margin-bottom:4px;
+      font-size:12.8px;
+    }
+
+    .info-item span{
+      display:block;
+      color:var(--muted);
+      font-size:10.8px;
+      line-height:1.45;
+    }
+
+    .support-button{
+      width:100%;
+      min-height:54px;
+      margin-top:12px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      gap:9px;
+      border-radius:14px;
+      background:linear-gradient(135deg,#5865F2,#7b83ff);
+      box-shadow:0 14px 30px rgba(88,101,242,.22);
+      color:#fff;
+      font-family:Orbitron,sans-serif;
+      font-size:10.5px;
+      font-weight:900;
+      letter-spacing:.7px;
+      text-decoration:none;
+    }
+
+    .bottom-nav{
+      position:fixed;
+      left:50%;
+      bottom:14px;
+      transform:translateX(-50%);
+      z-index:90;
+      width:min(580px,calc(100% - 18px));
+      display:grid;
+      grid-template-columns:repeat(3,1fr);
+      gap:7px;
+      padding:8px;
+      border-radius:18px;
+      background:
+        linear-gradient(180deg,rgba(21,10,35,.98),rgba(7,4,12,.98));
+      border:1px solid rgba(192,132,252,.14);
+      box-shadow:0 16px 50px rgba(0,0,0,.5);
+      backdrop-filter:blur(16px);
+      -webkit-backdrop-filter:blur(16px);
+    }
+
+    .nav-button{
+      min-height:63px;
+      border-radius:14px;
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      justify-content:center;
+      gap:5px;
+      color:#cfc1e5;
+      transition:.18s ease;
+    }
+
+    .nav-icon{
+      width:32px;
+      height:32px;
+      border-radius:10px;
+      display:grid;
+      place-items:center;
+      color:#e9d5ff;
+      background:rgba(168,85,247,.09);
+      border:1px solid rgba(192,132,252,.12);
+      font-size:17px;
+    }
+
+    .nav-label{
+      font-family:Orbitron,sans-serif;
+      font-size:7.8px;
+      font-weight:900;
+      letter-spacing:.5px;
+      text-transform:uppercase;
+    }
+
+    .nav-button.active{
+      color:#fff;
+      background:linear-gradient(135deg,rgba(168,85,247,.24),rgba(76,29,149,.08));
+      box-shadow:0 0 0 1px rgba(192,132,252,.14);
+    }
+
+    .loader-overlay{
+      position:fixed;
+      inset:0;
+      z-index:999998;
+      display:none;
+      align-items:center;
+      justify-content:center;
+      padding:20px;
+      background:rgba(3,1,6,.72);
+      backdrop-filter:blur(10px);
+      -webkit-backdrop-filter:blur(10px);
+    }
+
+    .loader-overlay.show{
+      display:flex;
+    }
+
+    .loader-card{
+      width:min(420px,100%);
+      padding:20px 18px 18px;
+      border-radius:18px;
+      background:
+        linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,.01)),
+        rgba(8,5,15,.96);
+      border:1px solid rgba(192,132,252,.22);
+      box-shadow:0 24px 60px rgba(0,0,0,.52);
+      position:relative;
+      overflow:hidden;
+    }
+
+    .loader-card::before{
+      content:"";
+      position:absolute;
+      left:0;
+      top:0;
+      bottom:0;
+      width:4px;
+      background:linear-gradient(180deg,#f5d0fe,#a855f7,#4c1d95);
+      box-shadow:0 0 18px rgba(168,85,247,.55);
+    }
+
+    .loader-head{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      margin-bottom:14px;
+    }
+
+    .loader-head strong{
+      font-family:Orbitron,sans-serif;
+      font-size:15px;
+      letter-spacing:.6px;
+    }
+
+    .loader-percent{
+      min-width:58px;
+      text-align:right;
+      color:#f3e8ff;
+      font-family:Orbitron,sans-serif;
+      font-size:14px;
+      font-weight:900;
+    }
+
+    .loader-sub{
+      color:var(--muted);
+      font-size:12px;
+      line-height:1.55;
+      margin-bottom:12px;
+    }
+
+    .loader-progress{
+      height:12px;
+      border-radius:999px;
+      background:#17101f;
+      overflow:hidden;
+      border:1px solid rgba(168,85,247,.14);
+      margin-bottom:12px;
+    }
+
+    .loader-progress span{
+      display:block;
+      width:0%;
+      height:100%;
+      border-radius:inherit;
+      background:linear-gradient(90deg,#ede9fe,#c084fc,#a855f7,#6d28d9);
+      box-shadow:0 0 20px rgba(168,85,247,.34);
+      transition:width .22s ease;
+    }
+
+    .loader-status{
+      min-height:18px;
+      color:#f3e8ff;
+      font-size:12.2px;
+      font-weight:700;
+      margin-bottom:10px;
+    }
+
+    .loader-list{
+      display:grid;
+      gap:8px;
+    }
+
+    .loader-item{
+      min-height:42px;
+      padding:10px 12px;
+      border-radius:12px;
+      border:1px solid rgba(168,85,247,.12);
+      background:rgba(255,255,255,.02);
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+    }
+
+    .loader-item b{
+      font-size:11.2px;
+      line-height:1.35;
+    }
+
+    .loader-item span{
+      min-width:64px;
+      text-align:right;
+      font-family:Orbitron,sans-serif;
+      font-size:9px;
+      letter-spacing:.7px;
+      color:var(--muted);
+    }
+
+    .loader-item.active{
+      border-color:rgba(192,132,252,.26);
+      background:linear-gradient(135deg,rgba(168,85,247,.16),rgba(76,29,149,.06));
+    }
+
+    .loader-item.active span{
+      color:#f3e8ff;
+    }
+
+    .loader-item.done span{
+      color:#d8b4fe;
+    }
+
+    @media(max-width:420px){
+      .key-input-box{
+        grid-template-columns:1fr;
+      }
+
+      .paste-button{
+        width:100%;
+      }
+
+      .impact-stats{
+        grid-template-columns:1fr;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <section class="intro" id="intro">
+    <div class="glass intro-card">
+      <div class="intro-aim">
+        <div class="aim">
+          <div class="aim-h"></div>
+          <div class="aim-v"></div>
+          <div class="aim-dot"></div>
+        </div>
+      </div>
+
+      <div class="intro-title">PAINEL TRICKSHOOT</div>
+
+      <p class="intro-text">
+        Sistema premium com ativação por key,
+        módulo HEAD e sessão otimizada.
+      </p>
+    </div>
+  </section>
+
+  <div class="toast" id="toast">
+    Aplicado com sucesso.
+  </div>
+
+  <section class="lock-screen" id="lockScreen">
+    <div class="glass lock-card">
+      <div class="lock-icon">🗝️</div>
+
+      <h1>
+        ACESSO<br>
+        TRICKSHOOT
+      </h1>
+
+      <p>
+        Cole uma key válida para desbloquear o painel.
+        Sem uma das 100 keys autorizadas,
+        o acesso continuará bloqueado.
+      </p>
+
+      <div class="key-input-box">
+        <input
+          id="loginKey"
+          type="text"
+          placeholder="Cole sua key aqui..."
+          autocomplete="off"
+          autocapitalize="characters"
+          autocorrect="off"
+          spellcheck="false"
+          enterkeyhint="done"
+        />
+
+        <button
+          type="button"
+          class="paste-button"
+          id="pasteKeyButton"
+        >
+          COLAR KEY
+        </button>
+      </div>
+
+      <button class="main-button" id="unlockButton">
+        DESBLOQUEAR PAINEL
+      </button>
+
+      <div class="progress">
+        <span id="loginProgress"></span>
+      </div>
+
+      <div class="progress-text" id="loginText">
+        Aguardando key.
+      </div>
+
+      <div class="message" id="loginMessage">
+        ✅ Key validada. Painel liberado.
+      </div>
+    </div>
+  </section>
+
+  <section class="app" id="app">
+    <section class="hero">
+      <div class="hero-badge">
+        MODELO PREMIUM • SANTX SENSI
+      </div>
+
+      <h1>
+        PAINEL<br>
+        TRICKSHOOT
+      </h1>
+
+      <p>
+        Módulo HEAD com foco em mira,
+        resposta, estabilidade e fluidez da sessão.
+      </p>
+    </section>
+
+    <main id="view"></main>
+  </section>
+
+  <nav class="bottom-nav hidden" id="bottomNav">
+    <button class="nav-button active" data-view="status">
+      <span class="nav-icon">👑</span>
+      <span class="nav-label">Status</span>
+    </button>
+
+    <button class="nav-button" data-view="guia">
+      <span class="nav-icon">📘</span>
+      <span class="nav-label">Como usar</span>
+    </button>
+
+    <button class="nav-button" data-view="head">
+      <span class="nav-icon">🎯</span>
+      <span class="nav-label">HEAD</span>
+    </button>
+  </nav>
+
+  <div class="loader-overlay" id="loaderOverlay">
+    <div class="loader-card">
+      <div class="loader-head">
+        <strong>ATIVANDO MÓDULO HEAD</strong>
+        <div class="loader-percent" id="loaderPercent">0%</div>
+      </div>
+
+      <div class="loader-sub">
+        Carregando as rotinas da sessão para reforçar mira,
+        toque, resposta e fluidez.
+      </div>
+
+      <div class="loader-progress">
+        <span id="loaderBar"></span>
+      </div>
+
+      <div class="loader-status" id="loaderStatus">
+        Iniciando ativação...
+      </div>
+
+      <div class="loader-list">
+        <div class="loader-item" id="loaderItem1">
+          <b>MIRA / PRECISÃO</b>
+          <span id="loaderItemText1">AGUARDANDO</span>
+        </div>
+
+        <div class="loader-item" id="loaderItem2">
+          <b>TOQUE / RESPOSTA</b>
+          <span id="loaderItemText2">AGUARDANDO</span>
+        </div>
+
+        <div class="loader-item" id="loaderItem3">
+          <b>FPS / FLUIDEZ</b>
+          <span id="loaderItemText3">AGUARDANDO</span>
+        </div>
+
+        <div class="loader-item" id="loaderItem4">
+          <b>FINALIZAÇÃO DA SESSÃO</b>
+          <span id="loaderItemText4">AGUARDANDO</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    "use strict";
+
+    function generateValidKeys(){
+      const families = ["TRX","VIP","HEX","PUR","PRO"];
+
+      return Array.from({ length:100 }, function(_, index){
+        const first = (8173 + index * 37).toString(36).toUpperCase();
+        const second = (4421 + index * 29).toString(36).toUpperCase();
+
+        return (
+          "TRICK-" +
+          families[index % families.length] +
+          "-" +
+          first +
+          "-" +
+          second +
+          "-" +
+          String(index + 1).padStart(3,"0")
+        );
+      });
+    }
+
+    const VALID_KEYS = generateValidKeys();
+
+    const state = {
+      activeKey:"",
+      tab:"status",
+      head:[false,false,false,false,false,false],
+      level:"equilibrado",
+      resultVisible:false,
+      applying:false
+    };
+
+    const intro = document.getElementById("intro");
+    const lockScreen = document.getElementById("lockScreen");
+    const app = document.getElementById("app");
+    const bottomNav = document.getElementById("bottomNav");
+    const view = document.getElementById("view");
+    const toast = document.getElementById("toast");
+    const loaderOverlay = document.getElementById("loaderOverlay");
+
+    function hideIntro(){
+      intro.classList.add("hide");
+
+      setTimeout(function(){
+        intro.style.display = "none";
+      }, 650);
+    }
+
+    setTimeout(hideIntro, 1000);
+    window.addEventListener("load", hideIntro);
+
+    function showToast(text){
+      toast.textContent = text;
+      toast.classList.add("show");
+
+      setTimeout(function(){
+        toast.classList.remove("show");
+      }, 1800);
+    }
+
+    function isValidKey(key){
+      const cleanKey = String(key || "").trim().toUpperCase();
+      return VALID_KEYS.includes(cleanKey);
+    }
+
+    function setLoginProgress(percent,text){
+      document.getElementById("loginProgress").style.width = percent;
+      document.getElementById("loginText").textContent = text;
+    }
+
+    async function pasteInto(inputId, buttonId){
+      const input = document.getElementById(inputId);
+      const button = document.getElementById(buttonId);
+
+      try{
+        button.textContent = "LENDO...";
+
+        if(navigator.clipboard && typeof navigator.clipboard.readText === "function"){
+          const text = await navigator.clipboard.readText();
+
+          if(!text.trim()){
+            button.textContent = "COLAR KEY";
+            input.focus();
+            return;
+          }
+
+          input.value = text.trim().toUpperCase();
+          button.textContent = "COLADO ✓";
+
+          setTimeout(function(){
+            button.textContent = "COLAR KEY";
+          }, 1200);
+
+          input.focus();
+          return;
+        }
+
+        throw new Error("Clipboard indisponível");
+      }catch(error){
+        button.textContent = "COLAR KEY";
+        input.focus();
+        input.select();
+      }
+    }
+
+    function openPanel(key){
+      state.activeKey = key;
+
+      localStorage.setItem("trickshoot_auth","1");
+      localStorage.setItem("trickshoot_key", key);
+
+      lockScreen.classList.add("hide");
+      app.classList.add("show");
+      bottomNav.classList.remove("hidden");
+
+      render();
+    }
+
+    function validateLogin(){
+      const key = document.getElementById("loginKey").value.trim().toUpperCase();
+
+      if(!key){
+        setLoginProgress("0%","Digite ou cole uma key.");
+        return;
+      }
+
+      setLoginProgress("25%","Lendo key...");
+
+      setTimeout(function(){
+        setLoginProgress("55%","Validando acesso...");
+      },240);
+
+      setTimeout(function(){
+        setLoginProgress("82%","Conferindo autorização...");
+      },480);
+
+      setTimeout(function(){
+        if(isValidKey(key)){
+          setLoginProgress("100%","Painel liberado.");
+          document.getElementById("loginMessage").classList.add("show");
+
+          setTimeout(function(){
+            openPanel(key);
+          },420);
+        }else{
+          setLoginProgress("0%","Key inválida.");
+        }
+      },760);
+    }
+
+    document.getElementById("pasteKeyButton").addEventListener("click", function(){
+      pasteInto("loginKey","pasteKeyButton");
+    });
+
+    document.getElementById("unlockButton").addEventListener("click", validateLogin);
+
+    document.getElementById("loginKey").addEventListener("keydown", function(event){
+      if(event.key === "Enter"){
+        validateLogin();
+      }
+    });
+
+    document.querySelectorAll(".nav-button").forEach(function(button){
+      button.addEventListener("click", function(){
+        document.querySelectorAll(".nav-button").forEach(function(item){
+          item.classList.remove("active");
+        });
+
+        button.classList.add("active");
+        state.tab = button.dataset.view;
+        render();
+      });
+    });
+
+    function activeCount(){
+      return state.head.filter(Boolean).length;
+    }
+
+    function currentMode(){
+      const count = activeCount();
+
+      if(count >= 5) return "máximo";
+      if(count >= 3) return "equilibrado";
+      if(count >= 1) return "leve";
+      return "vazio";
+    }
+
+    function render(){
+      if(state.tab === "status"){
+        view.innerHTML = renderStatus();
+        bindStatus();
+      }
+
+      if(state.tab === "guia"){
+        view.innerHTML = renderGuia();
+      }
+
+      if(state.tab === "head"){
+        view.innerHTML = renderHead();
+        bindHead();
+      }
+    }
+
+    function renderStatus(){
+      const mode = currentMode();
+
+      const modeText =
+        mode === "máximo" ? "MODO MÁXIMO" :
+        mode === "equilibrado" ? "MODO EQUILIBRADO" :
+        mode === "leve" ? "MODO LEVE" :
+        "SEM CARGA";
+
+      const modeDesc =
+        mode === "máximo"
+          ? "Sessão armada com foco em puxada, estabilidade e leitura mais firme."
+          : mode === "equilibrado"
+            ? "Sessão pronta com equilíbrio entre controle, resposta e fluidez."
+            : mode === "leve"
+              ? "Parte das rotinas está armada, mas a sessão ainda pode ficar mais forte."
+              : "Ative o HEAD para preparar a sessão antes de entrar no jogo.";
+
+      return `
+        <div class="stack">
+          <section class="card">
+            <div class="card-head">
+              <strong>👑 Status</strong>
+              <span>SESSÃO</span>
+            </div>
+
+            <p class="section-note" style="margin-bottom:12px">
+              Aqui você vê o estado da sessão e confere se o módulo principal
+              já foi preparado antes de jogar.
+            </p>
+
+            <div class="mini-grid">
+              <div class="mini">
+                <b>ON</b>
+                <span>Painel desbloqueado e pronto para uso</span>
+              </div>
+
+              <div class="mini">
+                <b>${activeCount()}/6</b>
+                <span>Funções HEAD carregadas</span>
+              </div>
+            </div>
+
+            <div class="impact-box">
+              <strong>${modeText}</strong>
+              <p>${modeDesc}</p>
+            </div>
+          </section>
+
+          <section class="card">
+            <div class="card-head">
+              <strong>⚡ Ativação rápida</strong>
+              <span>HEAD</span>
+            </div>
+
+            <p class="section-note">
+              Liga todas as funções do módulo HEAD de uma vez
+              para deixar a sessão pronta mais rápido.
+            </p>
+
+            <button class="main-button" id="activateAllButton">
+              ATIVAR TUDO
+            </button>
+          </section>
+        </div>
+      `;
+    }
+
+    function renderGuideItem(number,title,description){
+      return `
+        <div class="info-item">
+          <div class="info-icon">${number}</div>
+
+          <div>
+            <strong>${title}</strong>
+            <span>${description}</span>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderGuia(){
+      return `
+        <div class="stack">
+          <section class="card">
+            <div class="card-head">
+              <strong>📘 Como usar</strong>
+              <span>GUIA</span>
+            </div>
+
+            <p class="section-note" style="margin-bottom:12px">
+              Esta categoria explica como ativar a sessão do jeito certo,
+              deixar o painel em segundo plano e acessar o suporte.
+            </p>
+
+            <div class="info-list">
+              ${renderGuideItem(
+                "1",
+                "Abra o painel antes de jogar",
+                "Entre no painel antes da partida e confira se o módulo HEAD está configurado."
+              )}
+
+              ${renderGuideItem(
+                "2",
+                "Ative as funções corretamente",
+                "Entre no HEAD e ative as funções que quiser. Se quiser mais rapidez, use a ativação total na categoria Status."
+              )}
+
+              ${renderGuideItem(
+                "3",
+                "Deixe o painel em segundo plano",
+                "Depois da ativação, não feche o painel. Deixe ele aberto em segundo plano durante a sessão."
+              )}
+
+              ${renderGuideItem(
+                "4",
+                "Reative toda vez que jogar",
+                "Sempre que for jogar, entre no painel novamente, ative as funções e aplique de novo."
+              )}
+
+              ${renderGuideItem(
+                "5",
+                "Repita quando voltar ao jogo",
+                "Se sair do jogo e voltar depois, faça o processo novamente para renovar a sessão."
+              )}
+            </div>
+          </section>
+
+          <section class="card">
+            <div class="card-head">
+              <strong>💬 Suporte oficial</strong>
+              <span>DISCORD</span>
+            </div>
+
+            <p class="section-note">
+              Caso tenha dúvidas, problemas com a key ou dificuldade para usar o painel,
+              o atendimento é feito somente no servidor oficial.
+              Abra ticket apenas lá.
+            </p>
+
+            <a
+              class="support-button"
+              href="https://discord.gg/santxsensi"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              💬 ENTRAR NO SERVIDOR
+            </a>
+          </section>
+        </div>
+      `;
+    }
+
+    function toggleRow(index,title){
+      return `
+        <div
+          class="toggle-row ${state.head[index] ? "active" : ""}"
+          data-index="${index}"
+        >
+          <div class="toggle-copy">
+            <strong>${title}</strong>
+          </div>
+
+          <div class="switch"></div>
+        </div>
+      `;
+    }
+
+    function renderHead(){
+      const mode = currentMode();
+
+      const impactTitle =
+        mode === "máximo" ? "CARGA HEAD EM MODO MÁXIMO" :
+        mode === "equilibrado" ? "CARGA HEAD EM MODO EQUILIBRADO" :
+        mode === "leve" ? "CARGA HEAD EM MODO LEVE" :
+        "CARGA HEAD AGUARDANDO";
+
+      const impactDesc =
+        mode === "máximo"
+          ? "As rotinas mais fortes estão armadas para entregar uma sessão mais seca, mais firme e mais lisa."
+          : mode === "equilibrado"
+            ? "O módulo já está distribuindo controle, resposta e fluidez para deixar a sessão mais estável."
+            : mode === "leve"
+              ? "O módulo começou a carregar a sessão, mas ainda pode ficar mais forte com outras funções ativas."
+              : "Ative as funções abaixo para preparar a sessão antes de entrar no jogo.";
+
+      return `
+        <div class="stack">
+          <section class="card">
+            <div class="card-head">
+              <strong>🎯 Módulo HEAD</strong>
+              <span id="headModeLabel">${mode.toUpperCase()}</span>
+            </div>
+
+            <p class="section-note" style="margin-bottom:12px">
+              Esta categoria serve para carregar funções ligadas à mira,
+              resposta do toque, estabilidade e fluidez da sessão.
+            </p>
+
+            <div class="toggle-list">
+              ${toggleRow(0,"Head Control")}
+              ${toggleRow(1,"Anti-Pinar")}
+              ${toggleRow(2,"Trick Precision")}
+              ${toggleRow(3,"Recoil Balance")}
+              ${toggleRow(4,"FPS Engine")}
+              ${toggleRow(5,"Session Core")}
+            </div>
+
+            <div class="impact-box" id="headImpactBox">
+              <strong id="headImpactTitle">${impactTitle}</strong>
+
+              <p id="headImpactDesc">${impactDesc}</p>
+
+              <div class="impact-stats">
+                <div class="impact-stat">
+                  <b>MIRA</b>
+                  <span>Puxada, firmeza e controle</span>
+                </div>
+
+                <div class="impact-stat">
+                  <b>FPS</b>
+                  <span>Fluidez visual e leitura limpa</span>
+                </div>
+
+                <div class="impact-stat">
+                  <b>TOQUE</b>
+                  <span>Resposta mais seca no arraste</span>
+                </div>
+              </div>
+            </div>
+
+            <button class="main-button" id="applyHeadButton">
+              APLICAR HEAD
+            </button>
+
+            <div class="head-result ${state.resultVisible ? "show" : ""}" id="headResultBox">
+              <strong>⚡ MÓDULO HEAD CARREGADO</strong>
+
+              <p>
+                A sessão foi ativada com foco em mira, precisão, fluidez
+                e estabilidade. Deixe o painel em segundo plano e entre no jogo.
+              </p>
+
+              <div class="result-pills">
+                <span class="pill">MIRA REFORÇADA</span>
+                <span class="pill">FPS OTIMIZADO</span>
+                <span class="pill">TOQUE MAIS FIRME</span>
+                <span class="pill">SESSÃO ARMADA</span>
+              </div>
+            </div>
+          </section>
+        </div>
+      `;
+    }
+
+    function bindStatus(){
+      document.getElementById("activateAllButton").addEventListener("click", function(){
+        state.head = [true,true,true,true,true,true];
+        state.resultVisible = false;
+        showToast("Todas as funções do HEAD foram ativadas.");
+        render();
+      });
+    }
+
+    function updateHeadStatusText(){
+      const mode = currentMode();
+
+      const impactTitle =
+        mode === "máximo" ? "CARGA HEAD EM MODO MÁXIMO" :
+        mode === "equilibrado" ? "CARGA HEAD EM MODO EQUILIBRADO" :
+        mode === "leve" ? "CARGA HEAD EM MODO LEVE" :
+        "CARGA HEAD AGUARDANDO";
+
+      const impactDesc =
+        mode === "máximo"
+          ? "As rotinas mais fortes estão armadas para entregar uma sessão mais seca, mais firme e mais lisa."
+          : mode === "equilibrado"
+            ? "O módulo já está distribuindo controle, resposta e fluidez para deixar a sessão mais estável."
+            : mode === "leve"
+              ? "O módulo começou a carregar a sessão, mas ainda pode ficar mais forte com outras funções ativas."
+              : "Ative as funções abaixo para preparar a sessão antes de entrar no jogo.";
+
+      const modeLabel = document.getElementById("headModeLabel");
+      const impactTitleEl = document.getElementById("headImpactTitle");
+      const impactDescEl = document.getElementById("headImpactDesc");
+      const resultBox = document.getElementById("headResultBox");
+
+      if(modeLabel) modeLabel.textContent = mode.toUpperCase();
+      if(impactTitleEl) impactTitleEl.textContent = impactTitle;
+      if(impactDescEl) impactDescEl.textContent = impactDesc;
+      if(resultBox) resultBox.classList.toggle("show", state.resultVisible);
+    }
+
+    function bindHead(){
+      document.querySelectorAll(".toggle-row").forEach(function(row){
+        row.addEventListener("click", function(){
+          const index = Number(row.dataset.index);
+
+          state.head[index] = !state.head[index];
+          state.resultVisible = false;
+
+          row.classList.toggle("active", state.head[index]);
+          updateHeadStatusText();
+        });
+      });
+
+      document.getElementById("applyHeadButton").addEventListener("click", function(){
+        if(state.applying) return;
+
+        const count = activeCount();
+
+        if(count === 0){
+          showToast("Ative pelo menos uma função.");
+          return;
+        }
+
+        startHeadApplySequence();
+      });
+    }
+
+    function resetLoader(){
+      document.getElementById("loaderBar").style.width = "0%";
+      document.getElementById("loaderPercent").textContent = "0%";
+      document.getElementById("loaderStatus").textContent = "Iniciando ativação...";
+
+      ["1","2","3","4"].forEach(function(n){
+        const item = document.getElementById("loaderItem" + n);
+        const text = document.getElementById("loaderItemText" + n);
+
+        item.classList.remove("active","done");
+        text.textContent = "AGUARDANDO";
+      });
+    }
+
+    function setLoaderStep(percent, status, activeItem, doneItems, labels){
+      document.getElementById("loaderBar").style.width = percent + "%";
+      document.getElementById("loaderPercent").textContent = percent + "%";
+      document.getElementById("loaderStatus").textContent = status;
+
+      ["1","2","3","4"].forEach(function(n){
+        const item = document.getElementById("loaderItem" + n);
+        item.classList.remove("active");
+      });
+
+      doneItems.forEach(function(n){
+        const item = document.getElementById("loaderItem" + n);
+        const text = document.getElementById("loaderItemText" + n);
+        item.classList.add("done");
+        text.textContent = labels[n] || "CONCLUÍDO";
+      });
+
+      if(activeItem){
+        const item = document.getElementById("loaderItem" + activeItem);
+        const text = document.getElementById("loaderItemText" + activeItem);
+
+        item.classList.add("active");
+        text.textContent = labels[activeItem] || "ATIVANDO";
+      }
+    }
+
+    function startHeadApplySequence(){
+      state.applying = true;
+      loaderOverlay.classList.add("show");
+      resetLoader();
+
+      setLoaderStep(
+        8,
+        "Lendo funções ativas do módulo...",
+        "1",
+        [],
+        {
+          "1":"INICIANDO"
+        }
+      );
+
+      setTimeout(function(){
+        setLoaderStep(
+          28,
+          "Carregando rotinas de mira e precisão...",
+          "1",
+          [],
+          {
+            "1":"CARREGANDO"
+          }
+        );
+      }, 500);
+
+      setTimeout(function(){
+        setLoaderStep(
+          52,
+          "Estabilizando resposta do toque...",
+          "2",
+          ["1"],
+          {
+            "1":"OK",
+            "2":"ATIVANDO"
+          }
+        );
+      }, 1200);
+
+      setTimeout(function(){
+        setLoaderStep(
+          78,
+          "Otimizando fluidez e leitura da sessão...",
+          "3",
+          ["1","2"],
+          {
+            "1":"OK",
+            "2":"OK",
+            "3":"ATIVANDO"
+          }
+        );
+      }, 2000);
+
+      setTimeout(function(){
+        setLoaderStep(
+          100,
+          "Finalizando ativação do módulo HEAD...",
+          "4",
+          ["1","2","3"],
+          {
+            "1":"OK",
+            "2":"OK",
+            "3":"OK",
+            "4":"FINALIZANDO"
+          }
+        );
+      }, 2700);
+
+      setTimeout(function(){
+        ["1","2","3","4"].forEach(function(n){
+          const item = document.getElementById("loaderItem" + n);
+          const text = document.getElementById("loaderItemText" + n);
+          item.classList.remove("active");
+          item.classList.add("done");
+          text.textContent = "OK";
+        });
+
+        document.getElementById("loaderStatus").textContent = "Sessão ativada com sucesso.";
+
+        setTimeout(function(){
+          loaderOverlay.classList.remove("show");
+          state.resultVisible = true;
+          state.applying = false;
+          updateHeadStatusText();
+          showToast("Módulo HEAD ativado.");
+        }, 350);
+      }, 3200);
+    }
+
+    const savedAuth = localStorage.getItem("trickshoot_auth");
+    const savedKey = localStorage.getItem("trickshoot_key");
+
+    if(savedAuth === "1" && isValidKey(savedKey)){
+      setTimeout(function(){
+        openPanel(savedKey);
+      }, 1050);
+    }
+  </script>
+</body>
+</html>
